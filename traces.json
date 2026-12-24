@@ -1,0 +1,137 @@
+{
+  "results": [
+    {
+      "id": "T-1",
+      "queue": "technical",
+      "priority": "P1",
+      "reply": "[P1] Routed to technical. We are on it; first update within 4 business hours.",
+      "trace_id": "cd4a8a25abc253aa"
+    },
+    {
+      "id": "T-2",
+      "queue": "billing",
+      "priority": "P3",
+      "reply": "[P3] Routed to billing. We are on it; first update within 4 business hours.",
+      "trace_id": "4ed39c7bac26a5ca"
+    },
+    {
+      "id": "T-3",
+      "queue": "account",
+      "priority": "P3",
+      "reply": "[P3] Routed to account. We are on it; first update within 4 business hours.",
+      "trace_id": "ad567e4e8cd13a3a"
+    },
+    {
+      "id": "T-4",
+      "queue": "general",
+      "priority": "P3",
+      "reply": "[P3] Routed to general. We are on it; first update within 4 business hours.",
+      "trace_id": "e51a27ff6c90d1c9"
+    }
+  ],
+  "spans": [
+    {
+      "op": "ai.chat",
+      "name": "classify_ticket",
+      "duration_ms": 0.008,
+      "status": "ok",
+      "ai.model": "local-rule-model",
+      "ai.input_tokens": 12,
+      "ai.output_tokens": 4,
+      "ai.cost_usd": 0.0
+    },
+    {
+      "op": "tool.call",
+      "name": "priority_tool",
+      "duration_ms": 0.003,
+      "status": "ok"
+    },
+    {
+      "op": "tool.call",
+      "name": "draft_reply_tool",
+      "duration_ms": 0.001,
+      "status": "ok"
+    },
+    {
+      "op": "ai.chat",
+      "name": "classify_ticket",
+      "duration_ms": 0.006,
+      "status": "ok",
+      "ai.model": "local-rule-model",
+      "ai.input_tokens": 13,
+      "ai.output_tokens": 4,
+      "ai.cost_usd": 0.0
+    },
+    {
+      "op": "tool.call",
+      "name": "priority_tool",
+      "duration_ms": 0.003,
+      "status": "ok"
+    },
+    {
+      "op": "tool.call",
+      "name": "draft_reply_tool",
+      "duration_ms": 0.002,
+      "status": "error",
+      "error": "template key 'queue_name' missing (injected fault)"
+    },
+    {
+      "op": "tool.call",
+      "name": "draft_reply_fallback",
+      "duration_ms": 0.001,
+      "status": "ok"
+    },
+    {
+      "op": "ai.chat",
+      "name": "classify_ticket",
+      "duration_ms": 0.006,
+      "status": "ok",
+      "ai.model": "local-rule-model",
+      "ai.input_tokens": 10,
+      "ai.output_tokens": 4,
+      "ai.cost_usd": 0.0
+    },
+    {
+      "op": "tool.call",
+      "name": "priority_tool",
+      "duration_ms": 0.002,
+      "status": "ok"
+    },
+    {
+      "op": "tool.call",
+      "name": "draft_reply_tool",
+      "duration_ms": 0.001,
+      "status": "ok"
+    },
+    {
+      "op": "ai.chat",
+      "name": "classify_ticket",
+      "duration_ms": 0.006,
+      "status": "ok",
+      "ai.model": "local-rule-model",
+      "ai.input_tokens": 14,
+      "ai.output_tokens": 4,
+      "ai.cost_usd": 0.0
+    },
+    {
+      "op": "tool.call",
+      "name": "priority_tool",
+      "duration_ms": 0.002,
+      "status": "ok"
+    },
+    {
+      "op": "tool.call",
+      "name": "draft_reply_tool",
+      "duration_ms": 0.001,
+      "status": "ok"
+    }
+  ],
+  "summary": {
+    "tickets": 4,
+    "spans": 13,
+    "errors": 1,
+    "est_tokens": 65,
+    "est_cost_usd": 0.0,
+    "sentry_live": false
+  }
+}
