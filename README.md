@@ -1,56 +1,69 @@
 # Gamelan Ticket Router
 
-An OpenClaw workflow that turns a batch of support tickets into a traced
-review queue: classify, prioritise, draft a reply, and let a human approve
-every send. Built for the DEV OpenClaw Challenge Round 2, Workshop Wonders
-track.
-
+A small support-ticket agent traced end to end with **Sentry Agent Tracing**,
+built for the DEV Sentry Agent Tracing Challenge. Named after the gamelan
+ensembles of Indonesia: every instrument has one job, and the whole thing
+only works when each part lands on time.
 
 ## What it does
 
-1. **Classify** each ticket: billing / technical / account / general.
-2. **Prioritise**: P1 when a ticket says urgent, down, blocked, or
-   production; P3 otherwise.
-3. **Draft** a first reply. The agent never sends it; a human approves.
-4. **Trace** every step: latency, token estimate, cost estimate, status.
-5. **Fall back, don't crash**: if the draft tool breaks mid-batch, the
-   error is recorded as a span and a fallback path produces the reply.
+For each (mock) support ticket:
+
+1. **Classify** with a real LLM call — Nemotron 3.5 Lightning on a free,
+   OpenAI-compatible, no-key endpoint (`billing` / `technical` / `account` /
+   `general`). If the endpoint is unreachable, the chat span is marked error
+   and a rule-based classifier tool takes over.
+2. **Prioritise** with a tool call (P1 for urgent/production/blocked…).
+3. **Draft** a reply with a tool call. The agent never sends; a human
+   approves every reply.
+4. **Fall back, don't crash**: one draft tool call is deliberately broken;
+   the error span stays in the trace and a fallback span produces the reply.
+
+## Tracing
+
+Manual instrumentation following Sentry's Agent Tracing conventions
+(<https://docs.sentry.io/platforms/python/agent-tracing/manual-instrumentation__v2.x>):
+
+```
+gen_ai.invoke_agent  invoke_agent Gamelan Ticket Router   (per ticket)
+├── gen_ai.chat            chat nvidia/nemotron-3.5-lightning:free
+├── gen_ai.execute_tool    execute_tool priority_tool
+├── gen_ai.execute_tool    execute_tool draft_reply_tool
+└── gen_ai.execute_tool    execute_tool draft_reply_fallback  (only on failure)
+```
+
+Attributes: `gen_ai.operation.name`, `gen_ai.provider.name`,
+`gen_ai.request.model` / `gen_ai.response.model`,
+`gen_ai.usage.input_tokens` / `gen_ai.usage.output_tokens` (from the
+provider response `usage`, never estimated), `error.type` on failures.
+One transaction per batch, so spans are never orphaned.
+
+Measured live run (25 Dec 2026): 4 tickets, 17 spans, 1 error span,
+4/4 classifications correct, 241 input + 1,534 output = 1,775 tokens,
+$0.00 cost, chat latency 16.4–34.6 s per ticket vs <0.02 ms per tool span.
+Full data in `traces.json`; write-up in `POST-DEV.md`.
 
 ## Demo
 
-`demo.mp4` in this repo is a 42-second animated demo: tickets fly in,
-sort into queue columns, the draft tool is deliberately broken on the
-refund ticket, and the fallback recovers the batch.
-
-## How OpenClaw is used
-
-Packaged as an OpenClaw skill (`SKILL.md`) plus a runnable core
-(`agent.py`):
-
-- Trigger: a new batch of tickets (file or message).
-- Steps: classify (model step) -> priority (tool) -> draft reply (tool,
-  with fallback) -> queue summary back to the operator.
-- State: each ticket carries queue, priority, draft, and trace ID.
-- Guardrail: draft-and-route only; sending is a human action.
-
-Honest scope: the runnable core executes the workflow locally with a
-deterministic rule-based classifier and mock tickets, so the run is
-reproducible at $0 with no API keys. It is the workflow definition and
-its traced execution, ready to wire to a live model step.
+`demo.mp4` is a 42-second animated demo: tickets sort into queue columns,
+the draft tool breaks on the refund ticket, the fallback recovers the batch.
 
 ## Run it
 
 ```bash
-python3 agent.py        # writes traces.json, prints the queue summary
-python3 -m unittest -v  # 4 tests, including the fallback test
+python3 agent.py                  # live LLM run, writes traces.json
+OFFLINE=1 python3 agent.py        # rule classifier only, no network
+python3 -m unittest -v            # 4 tests, fully offline
+
+pip install -r requirements.txt   # sentry-sdk 2.x, only to send to Sentry
+SENTRY_DSN=<your-dsn> python3 agent.py
 ```
 
-Expected summary: 4 tickets, 13 spans, 1 injected error, 65 estimated
-tokens, $0.00 estimated cost.
+Env overrides: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_PROVIDER`, `LLM_API_KEY`
+(optional). No secrets are required for the default run.
 
-No secrets or network needed. If `SENTRY_DSN` is set and `sentry_sdk`
-is installed, spans are also sent to Sentry Agent Tracing; otherwise
-traces stay in `traces.json`.
+Honest scope: tickets are mock data and the model endpoint is a free tier;
+the instrumentation, failure handling, and measured numbers are real.
 
 ## License
 
