@@ -1,0 +1,3 @@
+# Only needed to send spans to Sentry; the demo runs on the stdlib alone.
+# Pin <3: SDK v3 changed the span API (manual instrumentation docs are v2.x).
+sentry-sdk>=2.19,<3
