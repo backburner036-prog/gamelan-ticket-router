@@ -5,6 +5,7 @@
       "queue": "technical",
       "priority": "P1",
       "reply": "[P1] Routed to technical. We are on it; first update within 4 business hours.",
+      "classified_by": "llm",
       "trace_id": "cd4a8a25abc253aa"
     },
     {
@@ -12,6 +13,7 @@
       "queue": "billing",
       "priority": "P3",
       "reply": "[P3] Routed to billing. We are on it; first update within 4 business hours.",
+      "classified_by": "llm",
       "trace_id": "4ed39c7bac26a5ca"
     },
     {
@@ -19,6 +21,7 @@
       "queue": "account",
       "priority": "P3",
       "reply": "[P3] Routed to account. We are on it; first update within 4 business hours.",
+      "classified_by": "llm",
       "trace_id": "ad567e4e8cd13a3a"
     },
     {
@@ -26,112 +29,233 @@
       "queue": "general",
       "priority": "P3",
       "reply": "[P3] Routed to general. We are on it; first update within 4 business hours.",
+      "classified_by": "llm",
       "trace_id": "e51a27ff6c90d1c9"
     }
   ],
   "spans": [
     {
-      "op": "ai.chat",
-      "name": "classify_ticket",
-      "duration_ms": 0.008,
+      "op": "gen_ai.chat",
+      "name": "chat nvidia/nemotron-3.5-lightning:free",
+      "duration_ms": 16420.759,
       "status": "ok",
-      "ai.model": "local-rule-model",
-      "ai.input_tokens": 12,
-      "ai.output_tokens": 4,
-      "ai.cost_usd": 0.0
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "kilo",
+        "gen_ai.request.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.response.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.usage.input_tokens": 62,
+        "gen_ai.usage.output_tokens": 397,
+        "gen_ai.usage.total_tokens": 459,
+        "gen_ai.cost_usd": 0.0,
+        "ticket.queue": "technical"
+      }
     },
     {
-      "op": "tool.call",
-      "name": "priority_tool",
-      "duration_ms": 0.003,
-      "status": "ok"
-    },
-    {
-      "op": "tool.call",
-      "name": "draft_reply_tool",
-      "duration_ms": 0.001,
-      "status": "ok"
-    },
-    {
-      "op": "ai.chat",
-      "name": "classify_ticket",
-      "duration_ms": 0.006,
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool priority_tool",
+      "duration_ms": 0.057,
       "status": "ok",
-      "ai.model": "local-rule-model",
-      "ai.input_tokens": 13,
-      "ai.output_tokens": 4,
-      "ai.cost_usd": 0.0
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "priority_tool",
+        "ticket.priority": "P1"
+      }
     },
     {
-      "op": "tool.call",
-      "name": "priority_tool",
-      "duration_ms": 0.003,
-      "status": "ok"
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool draft_reply_tool",
+      "duration_ms": 0.016,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "draft_reply_tool"
+      }
     },
     {
-      "op": "tool.call",
-      "name": "draft_reply_tool",
-      "duration_ms": 0.002,
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Gamelan Ticket Router",
+      "duration_ms": 16421.245,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Gamelan Ticket Router",
+        "ticket.id": "T-1"
+      }
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat nvidia/nemotron-3.5-lightning:free",
+      "duration_ms": 12079.632,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "kilo",
+        "gen_ai.request.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.response.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.usage.input_tokens": 59,
+        "gen_ai.usage.output_tokens": 357,
+        "gen_ai.usage.total_tokens": 416,
+        "gen_ai.cost_usd": 0.0,
+        "ticket.queue": "billing"
+      }
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool priority_tool",
+      "duration_ms": 0.059,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "priority_tool",
+        "ticket.priority": "P3"
+      }
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool draft_reply_tool",
+      "duration_ms": 0.036,
       "status": "error",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "draft_reply_tool",
+        "error.type": "ValueError"
+      },
       "error": "template key 'queue_name' missing (injected fault)"
     },
     {
-      "op": "tool.call",
-      "name": "draft_reply_fallback",
-      "duration_ms": 0.001,
-      "status": "ok"
-    },
-    {
-      "op": "ai.chat",
-      "name": "classify_ticket",
-      "duration_ms": 0.006,
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool draft_reply_fallback",
+      "duration_ms": 0.012,
       "status": "ok",
-      "ai.model": "local-rule-model",
-      "ai.input_tokens": 10,
-      "ai.output_tokens": 4,
-      "ai.cost_usd": 0.0
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "draft_reply_fallback"
+      }
     },
     {
-      "op": "tool.call",
-      "name": "priority_tool",
-      "duration_ms": 0.002,
-      "status": "ok"
-    },
-    {
-      "op": "tool.call",
-      "name": "draft_reply_tool",
-      "duration_ms": 0.001,
-      "status": "ok"
-    },
-    {
-      "op": "ai.chat",
-      "name": "classify_ticket",
-      "duration_ms": 0.006,
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Gamelan Ticket Router",
+      "duration_ms": 12079.82,
       "status": "ok",
-      "ai.model": "local-rule-model",
-      "ai.input_tokens": 14,
-      "ai.output_tokens": 4,
-      "ai.cost_usd": 0.0
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Gamelan Ticket Router",
+        "ticket.id": "T-2"
+      }
     },
     {
-      "op": "tool.call",
-      "name": "priority_tool",
-      "duration_ms": 0.002,
-      "status": "ok"
+      "op": "gen_ai.chat",
+      "name": "chat nvidia/nemotron-3.5-lightning:free",
+      "duration_ms": 22302.668,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "kilo",
+        "gen_ai.request.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.response.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.usage.input_tokens": 59,
+        "gen_ai.usage.output_tokens": 360,
+        "gen_ai.usage.total_tokens": 419,
+        "gen_ai.cost_usd": 0.0,
+        "ticket.queue": "account"
+      }
     },
     {
-      "op": "tool.call",
-      "name": "draft_reply_tool",
-      "duration_ms": 0.001,
-      "status": "ok"
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool priority_tool",
+      "duration_ms": 0.056,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "priority_tool",
+        "ticket.priority": "P3"
+      }
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool draft_reply_tool",
+      "duration_ms": 0.016,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "draft_reply_tool"
+      }
+    },
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Gamelan Ticket Router",
+      "duration_ms": 22302.8,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Gamelan Ticket Router",
+        "ticket.id": "T-3"
+      }
+    },
+    {
+      "op": "gen_ai.chat",
+      "name": "chat nvidia/nemotron-3.5-lightning:free",
+      "duration_ms": 20110.625,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "kilo",
+        "gen_ai.request.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.response.model": "nvidia/nemotron-3.5-lightning:free",
+        "gen_ai.usage.input_tokens": 61,
+        "gen_ai.usage.output_tokens": 464,
+        "gen_ai.usage.total_tokens": 525,
+        "gen_ai.cost_usd": 0.0,
+        "ticket.queue": "general"
+      }
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool priority_tool",
+      "duration_ms": 0.099,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "priority_tool",
+        "ticket.priority": "P3"
+      }
+    },
+    {
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool draft_reply_tool",
+      "duration_ms": 0.017,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.tool.name": "draft_reply_tool"
+      }
+    },
+    {
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent Gamelan Ticket Router",
+      "duration_ms": 20110.805,
+      "status": "ok",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.agent.name": "Gamelan Ticket Router",
+        "ticket.id": "T-4"
+      }
     }
   ],
   "summary": {
     "tickets": 4,
-    "spans": 13,
+    "spans": 17,
     "errors": 1,
-    "est_tokens": 65,
-    "est_cost_usd": 0.0,
-    "sentry_live": false
+    "model": "nvidia/nemotron-3.5-lightning:free",
+    "provider": "kilo",
+    "llm_calls": 4,
+    "llm_failures": 0,
+    "input_tokens": 241,
+    "output_tokens": 1578,
+    "total_tokens": 1819,
+    "cost_usd": 0.0,
+    "total_latency_ms": 70921.0,
+    "sentry_live": true
   }
 }
