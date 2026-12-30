@@ -72,3 +72,5 @@ the instrumentation, failure handling, and measured numbers are real.
 ## License
 
 MIT
+
+**Docs:** [Development guide](docs/DEVELOPMENT.md)
