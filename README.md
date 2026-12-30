@@ -1,5 +1,7 @@
 # Gamelan Ticket Router
 
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 A small support-ticket agent traced end to end with **Sentry Agent Tracing**,
 built for the DEV Sentry Agent Tracing Challenge. Named after the gamelan
 ensembles of Indonesia: every instrument has one job, and the whole thing
