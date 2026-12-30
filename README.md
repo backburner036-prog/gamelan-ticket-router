@@ -1,5 +1,7 @@
 # Gamelan Ticket Router
 
+Docs: [FAQ](FAQ.md) · [AGENTS.md](AGENTS.md) · [CHANGELOG](CHANGELOG.md)
+
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 A small support-ticket agent traced end to end with **Sentry Agent Tracing**,
