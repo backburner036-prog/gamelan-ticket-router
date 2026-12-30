@@ -74,3 +74,5 @@ the instrumentation, failure handling, and measured numbers are real.
 MIT
 
 **Docs:** [Development guide](docs/DEVELOPMENT.md)
+
+**Docs:** [Troubleshooting](docs/TROUBLESHOOTING.md)
